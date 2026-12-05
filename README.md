@@ -218,3 +218,41 @@ The script checks two registered healthy instances, verifies both instance IDs a
 - **How does Round Robin work here?** Ocelot's configured load balancer rotates across currently available instances returned for `ProductService`.
 - **Why not use a generic repository or mediator?** The use cases are small; narrow interfaces communicate the real persistence needs without framework ceremony.
 - **What changes for production?** Use migrations, managed identities/keys, a secret manager, resiliency policies with carefully bounded retries, tracing/metrics, rate limits, deployment orchestration, and transactional messaging/outbox only where requirements justify them.
+
+## Saturday Learning & Task Assignment
+
+**Assigned topic:** Explore the ASP.NET Core API Gateway using Ocelot, including routing, authentication, and load balancing; understand service discovery, service registration, dynamic lookup, and communication between microservices.
+
+### Work Summary
+
+Reviewed how this project combines Ocelot with Consul to route gateway requests to services, protect selected routes with JWT authentication, and load-balance Product Service requests across healthy instances.
+
+### What I Learned
+
+- Ocelot matches upstream paths and HTTP methods, then forwards requests using the configured service name. Product routes use Consul discovery and Round Robin load balancing.
+- Protected routes require a bearer token at the gateway, and Product and Order services validate tokens themselves rather than trusting the gateway alone.
+- Each service registers its configured address and health check with Consul and deregisters during graceful shutdown. Consul health status affects which Product Service instances are available to gateway routing.
+- Gateway discovery and internal service communication are separate in this demo: Ocelot uses Consul, while Order Service calls `product-service-1` by its Docker DNS name.
+
+### Steps Followed
+
+- Read the existing architecture and technology notes in this guide and reviewed `docker-compose.yml`.
+- Traced route templates, JWT settings, service names, and the Product load-balancer configuration in `ApiGateway/ApiGateway.API/ocelot.json`.
+- Reviewed gateway setup in `ApiGateway/ApiGateway.API/Program.cs` and Consul registration, health-check, and deregistration behavior in `BuildingBlocks/Microservices.ServiceDiscovery/ConsulRegistrationService.cs`.
+- Compared the gateway's Consul-based routing with the documented Order-to-Product Docker DNS call. No live Compose test or runtime experiment was performed for this report.
+
+### Attachments Added
+
+No separate attachment was added for this learning report. The repository includes the existing Postman collection at `postman/MicroservicesDemo.postman_collection.json`.
+
+### Challenges Faced
+
+The main distinction to keep clear is that gateway requests use Consul's registered, health-checked instances, while the Order-to-Product request uses a fixed Docker service name and does not perform Consul lookup.
+
+### Time Spent
+
+Learner study time was not provided. Add the actual time spent before submitting the Saturday utilization record.
+
+### Action Status
+
+Pending Review.
