@@ -1,0 +1,19 @@
+@Gateway = http://localhost:8080
+
+POST {{Gateway}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "Correct-Horse-Battery-1"
+}
+
+###
+
+POST {{Gateway}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.local",
+  "password": "replace-with-admin-password"
+}

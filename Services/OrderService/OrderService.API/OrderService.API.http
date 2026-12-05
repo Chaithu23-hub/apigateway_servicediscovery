@@ -1,0 +1,18 @@
+@Gateway = http://localhost:8080
+@CustomerToken = replace-with-customer-access-token
+@ProductId = replace-with-product-guid
+
+GET {{Gateway}}/api/orders
+Authorization: Bearer {{CustomerToken}}
+Accept: application/json
+
+###
+
+POST {{Gateway}}/api/orders
+Authorization: Bearer {{CustomerToken}}
+Content-Type: application/json
+
+{
+  "productId": "{{ProductId}}",
+  "quantity": 1
+}

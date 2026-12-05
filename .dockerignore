@@ -1,0 +1,7 @@
+.git
+.vs
+.idea
+.env
+**/bin
+**/obj
+TestResults

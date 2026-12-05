@@ -1,0 +1,18 @@
+@Gateway = http://localhost:8080
+@AdminToken = replace-with-admin-access-token
+
+GET {{Gateway}}/api/products?page=1&pageSize=20
+Accept: application/json
+
+###
+
+POST {{Gateway}}/api/products
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "name": "Desk lamp",
+  "description": "LED",
+  "price": 24.50,
+  "stock": 12
+}

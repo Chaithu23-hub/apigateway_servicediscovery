@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/ApiGateway/">
+    <Project Path="ApiGateway/ApiGateway.API/ApiGateway.API.csproj" />
+  </Folder>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/Microservices.Security/Microservices.Security.csproj" />
+    <Project Path="BuildingBlocks/Microservices.ServiceDiscovery/Microservices.ServiceDiscovery.csproj" />
+  </Folder>
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/OrderService/">
+    <Project Path="Services/OrderService/OrderService.API/OrderService.API.csproj" />
+    <Project Path="Services/OrderService/OrderService.Application/OrderService.Application.csproj" />
+    <Project Path="Services/OrderService/OrderService.Domain/OrderService.Domain.csproj" />
+    <Project Path="Services/OrderService/OrderService.Infrastructure/OrderService.Infrastructure.csproj" />
+    <Project Path="Services/OrderService/OrderService.UnitTests/OrderService.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Services/ProductService/">
+    <Project Path="Services/ProductService/ProductService.API/ProductService.API.csproj" />
+    <Project Path="Services/ProductService/ProductService.Application/ProductService.Application.csproj" />
+    <Project Path="Services/ProductService/ProductService.Domain/ProductService.Domain.csproj" />
+    <Project Path="Services/ProductService/ProductService.Infrastructure/ProductService.Infrastructure.csproj" />
+    <Project Path="Services/ProductService/ProductService.UnitTests/ProductService.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Services/UserService/">
+    <Project Path="Services/UserService/UserService.API/UserService.API.csproj" />
+    <Project Path="Services/UserService/UserService.Application/UserService.Application.csproj" />
+    <Project Path="Services/UserService/UserService.Domain/UserService.Domain.csproj" />
+    <Project Path="Services/UserService/UserService.Infrastructure/UserService.Infrastructure.csproj" />
+    <Project Path="Services/UserService/UserService.UnitTests/UserService.UnitTests.csproj" />
+  </Folder>
+</Solution>

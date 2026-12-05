@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <ConnectionStrings__Default>Server=unused</ConnectionStrings__Default>
+      <Jwt__SigningKey>test-signing-key-that-is-at-least-thirty-two-bytes</Jwt__SigningKey>
+      <Jwt__Issuer>MicroservicesDemo</Jwt__Issuer>
+      <Jwt__Audience>MicroservicesDemo</Jwt__Audience>
+      <Consul__Address />
+      <BootstrapAdmin__Email />
+      <BootstrapAdmin__Password />
+      <ProductService__BaseAddress>http://localhost/</ProductService__BaseAddress>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

@@ -1,0 +1,194 @@
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -server -ui -node=consul -bootstrap-expect=1 -client=0.0.0.0
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      SA_PASSWORD: ${SQL_SA_PASSWORD:?Set SQL_SA_PASSWORD in .env}
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    networks:
+      - backend
+
+  product-service-1:
+    build:
+      context: .
+      dockerfile: Services/ProductService/ProductService.API/Dockerfile
+    environment: &service-env
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Jwt__Issuer: MicroservicesDemo
+      Jwt__Audience: MicroservicesDemo
+      Consul__Address: http://consul:8500
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=ProductsDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Service__Name: ProductService
+      Service__Address: product-service-1
+      Service__Port: "8080"
+      Service__Id: product-1
+    expose:
+      - "8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  product-service-2:
+    build:
+      context: .
+      dockerfile: Services/ProductService/ProductService.API/Dockerfile
+    environment:
+      <<: *service-env
+      Service__Address: product-service-2
+      Service__Id: product-2
+    expose:
+      - "8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+      product-service-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Services/UserService/UserService.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Jwt__Issuer: MicroservicesDemo
+      Jwt__Audience: MicroservicesDemo
+      Consul__Address: http://consul:8500
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=UsersDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Service__Name: UserService
+      Service__Address: user-service
+      Service__Port: "8080"
+      Service__Id: user-1
+      BootstrapAdmin__Email: ${ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${ADMIN_PASSWORD:-}
+    expose:
+      - "8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Services/OrderService/OrderService.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Jwt__Issuer: MicroservicesDemo
+      Jwt__Audience: MicroservicesDemo
+      Consul__Address: http://consul:8500
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=OrdersDb;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      ProductService__BaseAddress: http://product-service-1:8080/
+      Service__Name: OrderService
+      Service__Address: order-service
+      Service__Port: "8080"
+      Service__Id: order-1
+    expose:
+      - "8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      sqlserver:
+        condition: service_healthy
+      product-service-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ApiGateway/ApiGateway.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Jwt__Issuer: MicroservicesDemo
+      Jwt__Audience: MicroservicesDemo
+    ports:
+      - "8080:8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+      product-service-1:
+        condition: service_healthy
+      product-service-2:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
